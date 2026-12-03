@@ -134,7 +134,8 @@
 
     .customer-id-bar {
       display: flex;
-      align-items: baseline;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
       padding: 12px 16px;
       border-bottom: 1px solid #e5e7eb;
@@ -151,6 +152,48 @@
       color: #1e40af;
       word-break: break-all;
     }
+    .customer-id-value.hit { color: #dc2626; }
+    .cid-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .cid-badge.vip { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+    .cid-badge.tag { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .cid-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+    .demo-panel {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 2000;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12);
+      padding: 10px 12px;
+      font-size: 12px;
+      width: 200px;
+    }
+    .demo-panel h4 { font-size: 12px; color: #6b7280; font-weight: 600; margin-bottom: 6px; }
+    .demo-panel button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 4px;
+      padding: 4px 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .demo-panel button.active { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
 
     .modal-tabs {
       display: flex;
@@ -562,6 +605,7 @@
       <div class="customer-id-bar" id="customerIdBar">
         <span class="customer-id-label">Customer ID</span>
         <span class="customer-id-value" id="customerIdValue"></span>
+        <span id="customerIdExtra" style="display:contents"></span>
       </div>
 
       <nav class="modal-tabs" id="tabBar" aria-label="Information tabs">
@@ -583,6 +627,10 @@
 
     const mockData = {
       customerId: "10001",
+      groupVipLevel: "bronze",
+      // 用户域聚合层只返回标红范围内的命中标签（Do Not Call / Invalid Number / Compliance Risk User / 黑名单标签）
+      hitTags: ["Do Not Call", "Compliance Risk User"],
+      tagsFailed: false,
       tabs: {
         userInfo: {
           blocks: [
@@ -599,7 +647,6 @@
                 { label: "Account Status", value: "active" },
                 { label: "Account Balance", value: "1234.56" },
                 { label: "Kyc Status", value: "verified" },
-                { label: "Group Vip Level", value: "bronze" },
                 { label: "Vip Level", value: "gold" },
                 { label: "Register Time", value: "2026-01-15" },
                 { label: "Silent Days", value: "7", accent: "red" },
@@ -953,11 +1000,62 @@
     const paneFollowUp = document.getElementById("pane-follow-up");
     const customerIdValue = document.getElementById("customerIdValue");
 
+    const customerIdExtra = document.getElementById("customerIdExtra");
+
     function renderCustomerId() {
       const id = mockData.customerId || "—";
       customerIdValue.textContent = id;
       customerIdValue.setAttribute("title", id);
+      // 标签取数失败按未命中展示
+      const tags = mockData.tagsFailed ? [] : (mockData.hitTags || []);
+      customerIdValue.classList.toggle("hit", tags.length > 0);
+      let html = "";
+      if (hasValue(mockData.groupVipLevel)) {
+        html += `<span class="cid-badge vip" title="Group Vip Level">${escapeHtml(mockData.groupVipLevel)}</span>`;
+      }
+      if (tags.length) {
+        html += `<span class="cid-tags">${tags.map(t => `<span class="cid-badge tag">${escapeHtml(t)}</span>`).join("")}</span>`;
+      }
+      customerIdExtra.innerHTML = html;
     }
+
+    const DEMO_CASES = {
+      hit2: { label: "命中 2 个标签", groupVipLevel: "bronze", hitTags: ["Do Not Call", "Compliance Risk User"], tagsFailed: false },
+      hitAll: { label: "命中全部标签", groupVipLevel: "gold", hitTags: ["Do Not Call", "Invalid Number", "Compliance Risk User", "Blacklist (TBD)"], tagsFailed: false },
+      none: { label: "未命中标签", groupVipLevel: "bronze", hitTags: [], tagsFailed: false },
+      noVip: { label: "无 VIP 等级 + 命中 1 个", groupVipLevel: "", hitTags: ["Invalid Number"], tagsFailed: false },
+      failed: { label: "标签取数失败", groupVipLevel: "bronze", hitTags: ["Do Not Call"], tagsFailed: true }
+    };
+    let demoCase = "hit2";
+
+    function renderDemoPanel() {
+      let panel = document.getElementById("demoPanel");
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "demoPanel";
+        panel.className = "demo-panel";
+        document.body.appendChild(panel);
+        panel.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-demo]");
+          if (!b) return;
+          setDemoCase(b.getAttribute("data-demo"));
+        });
+      }
+      panel.innerHTML = `<h4>演示：Customer ID 栏</h4>` + Object.entries(DEMO_CASES).map(([k, c]) =>
+        `<button type="button" data-demo="${k}" class="${k === demoCase ? "active" : ""}">${escapeHtml(c.label)}</button>`).join("");
+    }
+
+    function setDemoCase(key) {
+      const c = DEMO_CASES[key];
+      if (!c) return;
+      demoCase = key;
+      mockData.groupVipLevel = c.groupVipLevel;
+      mockData.hitTags = c.hitTags.slice();
+      mockData.tagsFailed = c.tagsFailed;
+      renderCustomerId();
+      renderDemoPanel();
+    }
+    window.setDemoCase = setDemoCase;
 
     function hasValue(value) {
       return value !== null && value !== undefined && value !== "";
@@ -1334,6 +1432,7 @@
 
     function initLoad() {
       renderCustomerId();
+      renderDemoPanel();
       mockData.tabs.userInfo.blocks.forEach(block => {
         blockStates[block.id] = "loading";
       });

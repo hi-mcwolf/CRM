@@ -290,10 +290,7 @@
       line-height: 1.4;
       word-break: break-word;
       white-space: pre-wrap;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
     }
     .field-value.accent-red { color: #dc2626; font-weight: 500; }
     .field-value.muted { color: #9ca3af; }
@@ -673,7 +670,7 @@
               title: "Game Behavior",
               fields: [
                 { label: "Favorite Game Type", value: "SLOT" },
-                { label: "Top 3 Games", value: "Jili-Super Ace, Pragmatic-Gates of Olympus, PG-Fortune Tiger" },
+                { label: "Top 3 Games", value: "Jili-Super Ace, Pragmatic-Gates of Olympus, PG-Fortune Tiger, Jili-Golden Empire Deluxe Edition, Fa Chai-Lucky Fortunes Mega Ways Extended Version" },
                 { label: "Game Highlight", value: "Slot-Jili-Super Ace-05/26/2026" },
                 { label: "Share Game Highlight", value: "Yes" },
                 { label: "Win Loss Before Silent", value: "+234.56" },
@@ -1018,7 +1015,6 @@
     function renderCustomerId() {
       const id = mockData.customerId || "—";
       customerIdValue.textContent = id;
-      customerIdValue.setAttribute("title", id);
       // 标签取数失败按未命中展示
       const tags = mockData.tagsFailed ? [] : (mockData.hitTags || []);
       customerIdValue.classList.toggle("hit", tags.length > 0);
@@ -1097,11 +1093,10 @@
             const classes = ["field-value"];
             if (f.accent === "red") classes.push("accent-red");
             if (f.muted) classes.push("muted");
-            const title = escapeHtml(f.value).replace(/\n/g, " ");
             return `
               <div class="field-row">
                 <div class="field-label">${escapeHtml(f.label)}</div>
-                <div class="${classes.join(" ")}" title="${title}">${escapeHtml(f.value)}</div>
+                <div class="${classes.join(" ")}">${escapeHtml(f.value)}</div>
               </div>
             `;
           }).join("")}
@@ -1224,7 +1219,7 @@
             </div>
             <div class="benefit-meta">
               <span class="benefit-type">${escapeHtml(item.type)}</span>
-              <span class="benefit-id" title="${escapeHtml(item.id)}">${escapeHtml(item.id)}</span>
+              <span class="benefit-id">${escapeHtml(item.id)}</span>
             </div>
             <div class="benefit-grid">
               ${renderBenefitField("Amount used / initial", amountHtml)}
@@ -1307,7 +1302,7 @@
                   <td>${escapeHtml(row.time)}</td>
                   <td><span class="follow-tag">${escapeHtml(row.tag)}</span></td>
                   <td>
-                    <div class="follow-note" title="${escapeHtml(row.agentNote)}">${escapeHtml(row.agentNote)}</div>
+                    <div class="follow-note">${escapeHtml(row.agentNote)}</div>
                   </td>
                   <td>${escapeHtml(row.agentName)}</td>
                 </tr>
@@ -1338,7 +1333,7 @@
                   <td>${escapeHtml(row.time)}</td>
                   <td><span class="follow-tag">${escapeHtml(row.tag)}</span></td>
                   <td>
-                    <div class="follow-sms" title="${escapeHtml(row.smsContent)}">${escapeHtml(row.smsContent)}</div>
+                    <div class="follow-sms">${escapeHtml(row.smsContent)}</div>
                   </td>
                 </tr>
               `).join("")}

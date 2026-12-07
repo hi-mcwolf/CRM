@@ -638,7 +638,7 @@
     const mockData = {
       customerId: "10001",
       groupVipLevel: "bronze",
-      // 用户域聚合层只返回标红范围内的命中标签（Do Not Call / Invalid Number / Compliance Risk User / 黑名单标签）
+      // 用户域聚合层只返回标红范围内的命中标签：星灵过滤标签（Do Not Call / Invalid Number / Compliance Risk User）+ 风控黑名单标签（Money_laundering_User / RISK_BLACKLIST / RISK_ARBITRAGE_USERS / GAME_LABE）
       hitTags: ["Do Not Call", "Compliance Risk User"],
       tagsFailed: false,
       tabs: {
@@ -1031,7 +1031,8 @@
 
     const DEMO_CASES = {
       hit2: { label: "命中 2 个标签", groupVipLevel: "bronze", hitTags: ["Do Not Call", "Compliance Risk User"], tagsFailed: false },
-      hitAll: { label: "命中全部标签", groupVipLevel: "gold", hitTags: ["Do Not Call", "Invalid Number", "Compliance Risk User", "Blacklist (TBD)"], tagsFailed: false },
+      hitAll: { label: "命中全部标签", groupVipLevel: "gold", hitTags: ["Do Not Call", "Invalid Number", "Compliance Risk User", "Money_laundering_User", "RISK_BLACKLIST", "RISK_ARBITRAGE_USERS", "GAME_LABE"], tagsFailed: false },
+      blacklist: { label: "仅命中黑名单（风控）", groupVipLevel: "bronze", hitTags: ["RISK_BLACKLIST"], tagsFailed: false },
       none: { label: "未命中标签", groupVipLevel: "bronze", hitTags: [], tagsFailed: false },
       noVip: { label: "无 VIP 等级 + 命中 1 个", groupVipLevel: "", hitTags: ["Invalid Number"], tagsFailed: false },
       failed: { label: "标签取数失败", groupVipLevel: "bronze", hitTags: ["Do Not Call"], tagsFailed: true }
